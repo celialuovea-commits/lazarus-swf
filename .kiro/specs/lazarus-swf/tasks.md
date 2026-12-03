@@ -18,3 +18,4 @@
 - [x] 13. Test suite 5 → 51 (`diagnostics.test.ts`, `parity.test.ts`, `export.test.ts`), including a bit-flip fuzz over a real specimen
 - [x] 14. GitHub Pages deployment (`.github/workflows/deploy-pages.yml`, `base` sub-path support)
 - [x] 15. UI polish from screenshot review at 390 / 1280 / 1920 px: specimen vault becomes a drawer below `lg`, icon-only top bar on phones, timeline collapsed by default on phones, two-pane split from `lg`, first-visit guide strip, parity auto-runs 3 s after each load, Open Graph tags
+- [x] 16. Review fixes: Top/Bottom wording in the guide on stacked layouts, toast lifted clear of the status bar, `|◀` / `▶|` step buttons in the touch HUD, stale-run guard + probe retry for parity, `og:image` + `summary_large_image`, README screenshots, `DEVPOST.md`

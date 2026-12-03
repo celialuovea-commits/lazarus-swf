@@ -4,9 +4,13 @@
 
 **▶ Live demo: [celialuovea-commits.github.io/lazarus-swf](https://celialuovea-commits.github.io/lazarus-swf/)**
 
+![LAZARUS.SWF studio: the original SWF in Ruffle (left) beside its zero-Ruffle HTML5 rebuild (right), with a measured 99.3% parity score](./public/og-preview.png)
+
 Built for **Kiroween 2026 — Resurrection**, **LAZARUS.SWF** is a browser-native Flash Resurrection Studio that dissects dead Adobe Flash (`.swf`) binaries bit-by-bit, extracts deterministic vector geometry, timelines, audio, and ActionScript 1/2 bytecode, synthesizes a Kiro-style `resurrection-spec.md`, and compiles a **zero-Ruffle, modern HTML5 Canvas2D + Web Audio + React** application — all wrapped inside a dark Halloween tribute to the classic **Macromedia Flash 8 IDE**.
 
 ---
+
+![Pumpkin Clicker resurrected: the native HTML5 rebuild played through title, wave 1 and wave 2 to the victory scene](./docs/pumpkin-victory.png)
 
 ## ✨ Key Capabilities
 

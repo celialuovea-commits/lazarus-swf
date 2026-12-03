@@ -4,9 +4,9 @@ This file records how Kiro was used on this project, phase by phase. The `.kiro/
 
 ---
 
-## Phase 1: Spec and engine
+## Phase 1: Prototype
 
-> **TODO (author):** describe in your own words how you produced and iterated the first version: which Kiro surface you used (IDE / CLI / Kiro Crew), how `.kiro/specs/lazarus-swf/requirements.md` → `design.md` → `tasks.md` drove tasks 1–9, and which steering file changed the output most. Only write what actually happened.
+The first prototype (SWF parser, AVM1 transpiler, HTML5 compiler, studio UI) was generated with a general-purpose AI coding agent, together with the `.kiro/` specs, steering and hooks that describe it (tasks 1–9). All later work used Kiro.
 
 Artifacts from this phase:
 
@@ -66,4 +66,6 @@ Exact numbers vary by a few tenths between runs, because the Ruffle frame is cap
 ### 6. Problems Kiro found and fixed along the way
 - **GitHub Pages sub-path:** the app hard-coded `/ruffle/` and `/specimens/`, which broke under `/lazarus-swf/`. Fixed with Vite `base` + `%BASE_URL%` and `import.meta.env.BASE_URL`.
 - **Ruffle pixels may not be readable:** Ruffle's WebGL canvas is created without `preserveDrawingBuffer`, so a read-back can come out blank. The capture detects blank frames and remounts the Ghost with Ruffle's Canvas renderer.
+- **Parity race after a specimen switch:** a still-running check from the previous specimen could leave the new one stuck on "did not answer". Each run now carries an id, so stale runs drop their results. The probe is re-sent until the booting iframe answers, with one quiet retry.
+- **Game playthrough:** Kiro clicked through Pumpkin Clicker on the native stage in headless Edge. The labels went `title → wave_1 → wave_2 → victory`, with a final score of 350.
 - **Honest metric:** a near-uniform background makes any similarity score look good. So the badge also shows the **worst** frame's score as a control, which proves the metric tells frames apart.
