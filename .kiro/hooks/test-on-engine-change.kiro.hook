@@ -1,0 +1,17 @@
+{
+  "enabled": true,
+  "name": "Run SWF Engine Tests on Save",
+  "description": "Automatically executes Vitest when any file in src/engine/ or scripts/ is modified to guard binary parser and transpiler invariants.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      "src/engine/**/*.ts",
+      "scripts/**/*.ts"
+    ]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "A core SWF engine or specimen generator file changed. Run `npm test` and verify all SWF binary parsing, AVM1 disassembly, and HTML5 transpilation tests pass without regressions."
+  }
+}

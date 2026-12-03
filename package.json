@@ -1,0 +1,39 @@
+{
+  "name": "lazarus-swf",
+  "version": "1.0.0",
+  "private": false,
+  "type": "module",
+  "description": "LAZARUS.SWF — Flash Resurrection Studio: Dissect dead Adobe Flash (.swf) binaries and resurrect them as clean, native HTML5/Canvas/React applications.",
+  "license": "MIT",
+  "scripts": {
+    "setup:ruffle": "node scripts/copy-ruffle.mjs",
+    "generate:specimens": "tsx scripts/generate-specimens.ts",
+    "predev": "npm run setup:ruffle",
+    "dev": "vite",
+    "prebuild": "npm run setup:ruffle",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@ruffle-rs/ruffle": "^0.8.0",
+    "fflate": "^0.8.2",
+    "lucide-react": "^0.511.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.4",
+    "@types/node": "^22.15.0",
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "@vitejs/plugin-react": "^4.4.1",
+    "tailwindcss": "^4.1.4",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.2",
+    "vitest": "^3.1.2"
+  }
+}

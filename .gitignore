@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+dist-ssr/
+*.local
+*.tsbuildinfo
+
+# Ruffle WASM runtime is copied automatically from node_modules via npm run setup:ruffle
+public/ruffle/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+
+# Other AI tool workspaces (never publish)
+.gemini/
+.antigravity/
+.agent/
+.agents/
+*antigravity*
+
+# IMPORTANT FOR KIROWEEN 2026:
+# NEVER ignore .kiro/ — it must stay tracked in the public GitHub repository.

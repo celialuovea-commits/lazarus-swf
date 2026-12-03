@@ -1,0 +1,44 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #362f4b #110f18;
+  }
+
+  body {
+    margin: 0;
+    background-color: #0d0c11;
+    color: #e5e0ec;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    overflow: hidden;
+  }
+}
+
+.flash-checkerboard {
+  background-color: #13111c;
+  background-image:
+    linear-gradient(45deg, #1b1827 25%, transparent 25%),
+    linear-gradient(-45deg, #1b1827 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #1b1827 75%),
+    linear-gradient(-45deg, transparent 75%, #1b1827 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+}
+
+.crt-glow-emerald {
+  box-shadow: 0 0 0 1px rgba(56, 242, 156, 0.35), 0 0 28px -8px rgba(56, 242, 156, 0.25);
+}
+
+.crt-glow-violet {
+  box-shadow: 0 0 0 1px rgba(168, 85, 247, 0.38), 0 0 28px -8px rgba(168, 85, 247, 0.25);
+}
+
+.flash-timeline-grid {
+  background-image: linear-gradient(to right, rgba(60, 52, 84, 0.45) 1px, transparent 1px);
+  background-size: 16px 100%;
+}

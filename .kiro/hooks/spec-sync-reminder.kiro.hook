@@ -1,0 +1,17 @@
+{
+  "enabled": true,
+  "name": "Sync Kiroween Tasks on Feature Completion",
+  "description": "Prompts Kiro to keep .kiro/specs/lazarus-swf/tasks.md and README compatibility tables synchronized when UI or engine capabilities evolve.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      "src/components/**/*.tsx",
+      "src/engine/swfParser.ts"
+    ]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Check whether the changes introduce new supported SWF tags or UI features, and ensure `.kiro/specs/lazarus-swf/tasks.md` and `README.md` accurately reflect current capabilities."
+  }
+}
