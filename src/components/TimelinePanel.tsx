@@ -48,7 +48,10 @@ export function TimelinePanel({
   onSeek,
   onInspectActionScript,
 }: TimelinePanelProps) {
-  const [collapsed, setCollapsed] = useState(false);
+  // Start collapsed on phones so the stage gets the screen; users can still expand it.
+  const [collapsed, setCollapsed] = useState(
+    () => typeof window !== 'undefined' && window.innerWidth < 768,
+  );
 
   if (!doc) return null;
 
@@ -72,7 +75,7 @@ export function TimelinePanel({
             {collapsed ? <ChevronRight className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
             <span>Timeline</span>
           </button>
-          <span className="rounded bg-[#252038] px-1.5 py-0.5 font-mono text-[10px] text-zinc-400">
+          <span className="hidden whitespace-nowrap rounded bg-[#252038] px-1.5 py-0.5 font-mono text-[10px] text-zinc-400 sm:inline">
             {doc.layers.length} layers · {totalFrames} frames
           </span>
           {activeFrameObj?.label && (

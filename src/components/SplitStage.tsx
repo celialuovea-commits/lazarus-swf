@@ -105,6 +105,31 @@ export function SplitStage({
     }
   }, [doc, ghostRenderer, nativeIframeRef]);
 
+  // Measure parity automatically a few seconds after each new document, so visitors see proof without hunting for the button.
+  const runParityRef = useRef(runParityCheck);
+  runParityRef.current = runParityCheck;
+  useEffect(() => {
+    if (stageLayout !== 'split') return;
+    const t = window.setTimeout(() => void runParityRef.current(), 3000);
+    return () => window.clearTimeout(t);
+  }, [doc, stageLayout]);
+
+  const [introOpen, setIntroOpen] = useState(() => {
+    try {
+      return localStorage.getItem('lazarus.intro.dismissed') !== '1';
+    } catch {
+      return true;
+    }
+  });
+  const dismissIntro = () => {
+    setIntroOpen(false);
+    try {
+      localStorage.setItem('lazarus.intro.dismissed', '1');
+    } catch {
+      /* private mode */
+    }
+  };
+
   const renderGhostPane = (fullWidth = false) => (
     <div
       className={`flex flex-col rounded-xl border border-purple-500/35 bg-[#14111f] p-2.5 crt-glow-violet ${
@@ -117,7 +142,7 @@ export function SplitStage({
           <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-purple-200 truncate">
             The Ghost
           </span>
-          <span className="rounded bg-purple-500/15 px-1.5 py-0.5 font-mono text-[10px] text-purple-300">
+          <span className="hidden rounded bg-purple-500/15 px-1.5 py-0.5 font-mono text-[10px] text-purple-300 sm:inline">
             Ruffle WASM · Original .SWF
           </span>
         </div>
@@ -148,7 +173,7 @@ export function SplitStage({
           <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-emerald-200 truncate">
             The Resurrected
           </span>
-          <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 font-mono text-[10px] text-emerald-300">
+          <span className="hidden rounded bg-emerald-500/15 px-1.5 py-0.5 font-mono text-[10px] text-emerald-300 sm:inline">
             {originEngine === 'ai-enhanced'
               ? 'Zero-Ruffle HTML5 · AI Enhanced'
               : 'Zero-Ruffle Native HTML5 Canvas'}
@@ -212,7 +237,7 @@ export function SplitStage({
         <div className="flex items-center gap-2 font-mono text-[11px] text-zinc-400 truncate">
           <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#38f29c]" />
           <span className="text-zinc-200 font-semibold">Resurrection Stage</span>
-          <span className="hidden text-zinc-500 sm:inline">
+          <span className="hidden truncate text-zinc-500 2xl:inline">
             — Click interactive Flash buttons on either stage to verify parity
           </span>
         </div>
@@ -247,7 +272,7 @@ export function SplitStage({
               title="Measure how closely The Resurrected matches The Ghost, pixel by pixel"
             >
               <ScanEye className="h-3 w-3" />
-              <span>Parity Check</span>
+              <span className="hidden sm:inline">Parity Check</span>
             </button>
           </>
         )}
@@ -258,10 +283,37 @@ export function SplitStage({
           title="Restart both Ruffle Ghost and Resurrected HTML5 stages together"
         >
           <RotateCcw className="h-3 w-3" />
-          <span>Sync Restart Both</span>
+          <span className="hidden sm:inline">Sync Restart Both</span>
         </button>
         </div>
       </div>
+
+      {/* First-visit guide: what the two panes are and how to prove they match */}
+      {introOpen && stageLayout === 'split' && (
+        <div
+          data-testid="intro-strip"
+          className="flex shrink-0 items-center justify-between gap-3 border-b border-[#2c273b] bg-[#16131f] px-3 py-1.5 font-mono text-[11px] text-zinc-300"
+        >
+          <ol className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-0.5">
+            <li>
+              <span className="text-purple-300">① Left</span> = original Flash, emulated by Ruffle
+            </li>
+            <li>
+              <span className="text-emerald-300">② Right</span> = rebuilt as plain HTML5, no Ruffle
+            </li>
+            <li>
+              <span className="text-amber-300">③ Parity</span> = how alike they look (100% = identical)
+            </li>
+          </ol>
+          <button
+            type="button"
+            onClick={dismissIntro}
+            className="shrink-0 rounded px-2 py-0.5 text-zinc-400 hover:bg-black/30 hover:text-zinc-100 cursor-pointer"
+          >
+            Got it
+          </button>
+        </div>
+      )}
 
       {/* AI Enhancement Banner if active */}
       {originEngine === 'ai-enhanced' && aiSummary && (
@@ -276,7 +328,7 @@ export function SplitStage({
       <div className="flash-checkerboard flex-1 overflow-auto p-3 sm:p-4">
         <div className="mx-auto flex min-h-full max-w-[1320px] items-center justify-center">
           {stageLayout === 'split' && (
-            <div className="grid w-full grid-cols-1 gap-4 xl:grid-cols-2">
+            <div className="grid w-full grid-cols-1 gap-4 lg:grid-cols-2">
               {renderGhostPane(false)}
               {renderNativePane(false)}
             </div>

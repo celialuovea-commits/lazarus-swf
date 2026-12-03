@@ -45,6 +45,7 @@ export default function App() {
   const [stageLayout, setStageLayout] = useState<StageLayout>('split');
   const [codeTab, setCodeTab] = useState<CodeTab>('spec');
   const [aiModalOpen, setAiModalOpen] = useState(false);
+  const [vaultOpen, setVaultOpen] = useState(false);
 
   const [currentFrame, setCurrentFrame] = useState(0);
   const [playing, setPlaying] = useState(true);
@@ -241,6 +242,7 @@ export default function App() {
         onExportHtml={handleExportHtml}
         onExportZip={handleExportZip}
         onOpenAiModal={() => setAiModalOpen(true)}
+        onOpenVault={() => setVaultOpen(true)}
       />
 
       {errorBanner && (
@@ -355,15 +357,36 @@ export default function App() {
           )}
         </main>
 
-        <RightSidebar
-          doc={doc}
-          activeSpecimenId={activeSpecimenId}
-          loadingSpecimenId={loadingSpecimenId}
-          onSelectSpecimen={loadSpecimen}
-          onUploadFile={handleUploadFile}
-          onExportHtml={handleExportHtml}
-          onExportZip={handleExportZip}
-        />
+        {/* Docked on desktop; slide-over drawer on tablets and phones */}
+        {vaultOpen && (
+          <button
+            type="button"
+            aria-label="Close specimen vault"
+            onClick={() => setVaultOpen(false)}
+            className="fixed inset-0 z-30 bg-black/60 lg:hidden"
+          />
+        )}
+        <div
+          className={`${
+            vaultOpen ? 'fixed inset-y-0 right-0 z-40 flex max-w-[88vw] shadow-2xl' : 'hidden'
+          } lg:static lg:z-auto lg:flex lg:max-w-none lg:shadow-none`}
+        >
+          <RightSidebar
+            doc={doc}
+            activeSpecimenId={activeSpecimenId}
+            loadingSpecimenId={loadingSpecimenId}
+            onSelectSpecimen={(spec) => {
+              setVaultOpen(false);
+              void loadSpecimen(spec);
+            }}
+            onUploadFile={(f) => {
+              setVaultOpen(false);
+              void handleUploadFile(f);
+            }}
+            onExportHtml={handleExportHtml}
+            onExportZip={handleExportZip}
+          />
+        </div>
       </div>
 
       {/* BYOK AI Modal */}

@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import {
   Archive,
   FileCode2,
+  Library,
   Sparkles,
   Upload,
   Zap,
@@ -15,6 +16,8 @@ interface TopBarProps {
   onExportHtml: () => void;
   onExportZip: () => void;
   onOpenAiModal: () => void;
+  /** Opens the specimen vault drawer on screens where the sidebar is hidden. */
+  onOpenVault: () => void;
 }
 
 const GRADE_STYLE: Record<string, string> = {
@@ -31,11 +34,12 @@ export function TopBar({
   onExportHtml,
   onExportZip,
   onOpenAiModal,
+  onOpenVault,
 }: TopBarProps) {
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   return (
-    <header className="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-[#2c273b] bg-[#13111a] px-3 select-none">
+    <header className="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-[#2c273b] bg-[#13111a] px-2 sm:gap-3 sm:px-3 select-none">
       {/* Left: Brand Identity */}
       <div className="flex items-center gap-2.5 min-w-0">
         <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-emerald-400/40 bg-gradient-to-br from-emerald-500/25 via-purple-600/20 to-zinc-900 shadow-inner">
@@ -101,7 +105,17 @@ export function TopBar({
           title="Upload any local .swf binary (FWS / CWS)"
         >
           <Upload className="h-3.5 w-3.5 text-amber-400" />
-          <span>Open .SWF</span>
+          <span className="hidden sm:inline">Open .SWF</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={onOpenVault}
+          className="inline-flex items-center gap-1.5 rounded border border-[#352f49] bg-[#1d1a2a] px-2.5 py-1.5 text-xs font-medium text-zinc-200 transition hover:border-emerald-400/50 hover:text-emerald-200 cursor-pointer lg:hidden"
+          title="Browse the 4 built-in .swf specimens"
+        >
+          <Library className="h-3.5 w-3.5 text-emerald-400" />
+          <span className="hidden sm:inline">Specimens</span>
         </button>
 
         <button
@@ -134,7 +148,7 @@ export function TopBar({
           title="Download full modern project ZIP (HTML5 + React TSX + Spec + SVGs + WAVs)"
         >
           <Archive className="h-3.5 w-3.5 text-emerald-300" />
-          <span>Export .ZIP</span>
+          <span className="hidden sm:inline">Export .ZIP</span>
         </button>
       </div>
     </header>
