@@ -722,6 +722,40 @@ export function mountResurrectedSwf(canvas, options = {}) {
       playing = false;
       jumpToFrame(frameIdx);
     },
+    // Render every frame into a small grayscale thumbnail for visual parity scoring.
+    // Pure rendering: frame scripts are NOT run, and playback state is restored afterwards.
+    probeFrames: (w, h) => {
+      const saved = { frame: currentFrame, xray, hover: hoveredButtonDepth, pressed: pressedButtonDepth };
+      xray = false;
+      hoveredButtonDepth = null;
+      pressedButtonDepth = null;
+      const off = document.createElement('canvas');
+      off.width = w;
+      off.height = h;
+      const octx = off.getContext('2d', { willReadFrequently: true });
+      const out = [];
+      try {
+        for (let i = 0; i < SWF_MODEL.frames.length; i++) {
+          currentFrame = i;
+          renderFrame();
+          octx.clearRect(0, 0, w, h);
+          octx.drawImage(canvas, 0, 0, w, h);
+          const px = octx.getImageData(0, 0, w, h).data;
+          const g = new Uint8Array(w * h);
+          for (let j = 0, p = 0; j < g.length; j++, p += 4) {
+            g[j] = Math.round(0.299 * px[p] + 0.587 * px[p + 1] + 0.114 * px[p + 2]);
+          }
+          out.push(g);
+        }
+      } finally {
+        currentFrame = saved.frame;
+        xray = saved.xray;
+        hoveredButtonDepth = saved.hover;
+        pressedButtonDepth = saved.pressed;
+        renderFrame();
+      }
+      return out;
+    },
     setXray: (enabled) => {
       xray = Boolean(enabled);
       renderFrame();
@@ -883,6 +917,23 @@ ${inlineModule}
       else if (msg.cmd === 'seek') controller.seek(Number(msg.frame) || 0);
       else if (msg.cmd === 'xray') controller.setXray(Boolean(msg.value));
       else if (msg.cmd === 'mute') controller.setMuted(Boolean(msg.value));
+      else if (msg.cmd === 'probe') {
+        const w = Math.max(8, Math.min(512, Number(msg.width) || 120));
+        const h = Math.max(8, Math.min(512, Number(msg.height) || 90));
+        try {
+          const frames = controller.probeFrames(w, h);
+          ev.source && ev.source.postMessage(
+            { type: 'LAZARUS_PROBE', nonce: msg.nonce, width: w, height: h, frames },
+            '*',
+            frames.map((f) => f.buffer),
+          );
+        } catch (err) {
+          ev.source && ev.source.postMessage(
+            { type: 'LAZARUS_PROBE', nonce: msg.nonce, error: String(err && err.message ? err.message : err) },
+            '*',
+          );
+        }
+      }
       else if (msg.cmd === 'touch') {
         if (hud) hud.style.display = msg.value ? 'flex' : 'none';
       }

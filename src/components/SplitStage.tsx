@@ -1,15 +1,31 @@
-import type { RefObject } from 'react';
+import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import {
   Ghost,
   RotateCcw,
+  ScanEye,
   Smartphone,
   Terminal,
   Zap,
 } from 'lucide-react';
 import type { SwfDocument } from '../engine/types';
 import { colorToHex } from '../engine/swfParser';
-import { RuffleStage } from './RuffleStage';
+import { bestParity, parityGrade, thumbSize, type ParityResult } from '../engine/parity';
+import { captureRuffleFrame, probeNativeFrames } from './parityCapture';
+import { RuffleStage, type RuffleRenderer } from './RuffleStage';
 import type { StageLayout } from './ToolStrip';
+
+type ParityState =
+  | { status: 'idle' }
+  | { status: 'running'; note: string }
+  | { status: 'done'; result: ParityResult }
+  | { status: 'error'; message: string };
+
+const GRADE_STYLE: Record<ReturnType<typeof parityGrade>, string> = {
+  identical: 'border-emerald-400/60 bg-emerald-500/15 text-emerald-200',
+  close: 'border-lime-400/60 bg-lime-500/15 text-lime-200',
+  drifted: 'border-amber-400/60 bg-amber-500/15 text-amber-200',
+  different: 'border-rose-400/60 bg-rose-500/15 text-rose-200',
+};
 
 interface TraceEntry {
   time: number;
@@ -53,6 +69,42 @@ export function SplitStage({
   const varEntries = Object.entries(vars);
   const latestTrace = traces[traces.length - 1];
 
+  const ghostPlayerRef = useRef<HTMLElement | null>(null);
+  const [ghostRenderer, setGhostRenderer] = useState<RuffleRenderer>('webgl');
+  const [parity, setParity] = useState<ParityState>({ status: 'idle' });
+
+  // A new document or edited HTML invalidates the previous score.
+  useEffect(() => {
+    setParity({ status: 'idle' });
+  }, [doc, activeHtml]);
+
+  const runParityCheck = useCallback(async () => {
+    const { width: sw, height: sh, backgroundColor: bg } = doc.header;
+    const { width, height } = thumbSize(sw, sh);
+    const bgLuma = Math.round(0.299 * bg.r + 0.587 * bg.g + 0.114 * bg.b);
+    setParity({ status: 'running', note: 'Capturing The Ghost…' });
+    try {
+      let ghost = await captureRuffleFrame(ghostPlayerRef.current, sw, sh, width, height, bgLuma);
+      if (!ghost && ghostRenderer !== 'canvas') {
+        // WebGL buffers are not readable here: remount Ruffle with its 2D canvas renderer.
+        setParity({ status: 'running', note: 'Switching Ghost to readable Canvas renderer…' });
+        setGhostRenderer('canvas');
+        const until = Date.now() + 10000;
+        while (!ghost && Date.now() < until) {
+          await new Promise((r) => setTimeout(r, 250));
+          ghost = await captureRuffleFrame(ghostPlayerRef.current, sw, sh, width, height, bgLuma, 2);
+        }
+      }
+      if (!ghost) throw new Error('Could not read pixels from the Ruffle stage.');
+      setParity({ status: 'running', note: 'Rendering every resurrected frame…' });
+      const frames = await probeNativeFrames(nativeIframeRef.current, width, height);
+      if (frames.length === 0) throw new Error('The resurrected stage has no frames to compare.');
+      setParity({ status: 'done', result: bestParity(ghost, frames) });
+    } catch (err) {
+      setParity({ status: 'error', message: err instanceof Error ? err.message : String(err) });
+    }
+  }, [doc, ghostRenderer, nativeIframeRef]);
+
   const renderGhostPane = (fullWidth = false) => (
     <div
       className={`flex flex-col rounded-xl border border-purple-500/35 bg-[#14111f] p-2.5 crt-glow-violet ${
@@ -78,6 +130,8 @@ export function SplitStage({
         fileName={doc.fileName}
         aspectRatio={aspectRatio}
         reloadKey={ruffleReloadKey}
+        playerRef={ghostPlayerRef}
+        renderer={ghostRenderer}
       />
     </div>
   );
@@ -163,6 +217,40 @@ export function SplitStage({
           </span>
         </div>
 
+        <div className="flex items-center gap-2 shrink-0">
+        {stageLayout === 'split' && (
+          <>
+            {parity.status === 'done' && (
+              <span
+                data-testid="parity-score"
+                className={`rounded border px-1.5 py-0.5 font-mono text-[10px] font-bold ${GRADE_STYLE[parityGrade(parity.result.ssim)]}`}
+                title={`Structural similarity (SSIM, 100% = identical) between the current Ruffle frame and the best-matching of ${parity.result.framesCompared} native frames, on ${thumbSize(doc.header.width, doc.header.height).width}px grayscale thumbnails. Pixel match = share of pixels within 24/255 luma. Control: the worst-matching native frame scores ${(parity.result.worstSsim * 100).toFixed(1)}%.`}
+              >
+                Parity {(parity.result.ssim * 100).toFixed(1)}% · {(parity.result.pixelMatch * 100).toFixed(0)}% px · F
+                {parity.result.frame + 1}/{parity.result.framesCompared} · worst {(parity.result.worstSsim * 100).toFixed(0)}%
+              </span>
+            )}
+            {parity.status === 'running' && (
+              <span className="font-mono text-[10px] text-zinc-400">{parity.note}</span>
+            )}
+            {parity.status === 'error' && (
+              <span className="max-w-[260px] truncate font-mono text-[10px] text-rose-300" title={parity.message}>
+                Parity failed: {parity.message}
+              </span>
+            )}
+            <button
+              type="button"
+              data-testid="parity-check"
+              onClick={() => void runParityCheck()}
+              disabled={parity.status === 'running'}
+              className="inline-flex items-center gap-1.5 rounded border border-[#322d46] bg-[#1c182a] px-2 py-1 font-mono text-[10px] text-zinc-300 hover:border-emerald-400/50 hover:text-emerald-200 cursor-pointer disabled:cursor-wait disabled:opacity-60"
+              title="Measure how closely The Resurrected matches The Ghost, pixel by pixel"
+            >
+              <ScanEye className="h-3 w-3" />
+              <span>Parity Check</span>
+            </button>
+          </>
+        )}
         <button
           type="button"
           onClick={onSyncRestartBoth}
@@ -172,6 +260,7 @@ export function SplitStage({
           <RotateCcw className="h-3 w-3" />
           <span>Sync Restart Both</span>
         </button>
+        </div>
       </div>
 
       {/* AI Enhancement Banner if active */}

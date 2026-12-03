@@ -1,10 +1,16 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type MutableRefObject } from 'react';
+
+export type RuffleRenderer = 'webgl' | 'canvas';
 
 interface RuffleStageProps {
   swfBytes: Uint8Array | null;
   fileName: string;
   aspectRatio: string;
   reloadKey: number;
+  /** Receives the mounted <ruffle-player> element (null while loading or unmounted). */
+  playerRef?: MutableRefObject<HTMLElement | null>;
+  /** 'canvas' forces Ruffle's 2D renderer, whose pixels can be read back for parity checks. */
+  renderer?: RuffleRenderer;
 }
 
 declare global {
@@ -20,6 +26,7 @@ declare global {
             unmuteOverlay?: 'visible' | 'hidden';
             splashScreen?: boolean;
             letterbox?: 'on' | 'off' | 'fullscreen';
+            preferredRenderer?: 'webgpu' | 'wgpu-webgl' | 'webgl' | 'canvas' | null;
           }) => Promise<void>;
         };
       };
@@ -33,6 +40,8 @@ export function RuffleStage({
   fileName,
   aspectRatio,
   reloadKey,
+  playerRef,
+  renderer = 'webgl',
 }: RuffleStageProps) {
   const hostRef = useRef<HTMLDivElement | null>(null);
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
@@ -46,6 +55,7 @@ export function RuffleStage({
     setStatus('loading');
     setErrorMsg('');
     container.innerHTML = '';
+    if (playerRef) playerRef.current = null;
 
     const mountRuffle = async () => {
       // Wait up to 6 seconds for deferred /ruffle/ruffle.js script to initialize
@@ -82,9 +92,11 @@ export function RuffleStage({
           unmuteOverlay: 'hidden',
           splashScreen: false,
           letterbox: 'on',
+          ...(renderer === 'canvas' ? { preferredRenderer: 'canvas' as const } : {}),
         });
 
         if (!cancelled) {
+          if (playerRef) playerRef.current = player;
           setStatus('ready');
         }
       } catch (err) {
@@ -101,9 +113,10 @@ export function RuffleStage({
 
     return () => {
       cancelled = true;
+      if (playerRef) playerRef.current = null;
       if (container) container.innerHTML = '';
     };
-  }, [swfBytes, fileName, reloadKey]);
+  }, [swfBytes, fileName, reloadKey, renderer, playerRef]);
 
   return (
     <div
