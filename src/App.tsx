@@ -402,7 +402,7 @@ export default function App() {
 
       {/* Subtle Bottom-Right Studio Toast */}
       {toast && (
-        <div className="pointer-events-none fixed right-4 bottom-4 z-50 rounded-lg border border-emerald-400/50 bg-[#121a1b]/95 px-3.5 py-2 font-mono text-xs text-emerald-200 shadow-2xl">
+        <div className="pointer-events-none fixed right-4 bottom-10 z-50 rounded-lg border border-emerald-400/50 bg-[#121a1b]/95 px-3.5 py-2 font-mono text-xs text-emerald-200 shadow-2xl">
           {toast}
         </div>
       )}

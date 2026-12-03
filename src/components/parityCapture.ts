@@ -53,7 +53,7 @@ export function probeNativeFrames(
   iframe: HTMLIFrameElement | null,
   width: number,
   height: number,
-  timeoutMs = 6000,
+  timeoutMs = 8000,
 ): Promise<GrayImage[]> {
   return new Promise((resolve, reject) => {
     const win = iframe?.contentWindow;
@@ -62,7 +62,13 @@ export function probeNativeFrames(
       return;
     }
     const nonce = `probe-${Date.now()}-${++nonceCounter}`;
+    // The iframe may still be booting (its message listener not yet attached), so re-send
+    // the probe until it answers. Late duplicate replies are ignored once we resolve.
+    const send = () =>
+      iframe?.contentWindow?.postMessage({ type: 'LAZARUS_CMD', cmd: 'probe', width, height, nonce }, '*');
+    const retry = window.setInterval(send, 800);
     const timer = window.setTimeout(() => {
+      window.clearInterval(retry);
       window.removeEventListener('message', onMessage);
       reject(new Error('Resurrected stage did not answer the parity probe.'));
     }, timeoutMs);
@@ -71,6 +77,7 @@ export function probeNativeFrames(
       const data = ev.data;
       if (!data || data.type !== 'LAZARUS_PROBE' || data.nonce !== nonce) return;
       window.clearTimeout(timer);
+      window.clearInterval(retry);
       window.removeEventListener('message', onMessage);
       if (data.error) {
         reject(new Error(String(data.error)));
@@ -81,6 +88,6 @@ export function probeNativeFrames(
     }
 
     window.addEventListener('message', onMessage);
-    win.postMessage({ type: 'LAZARUS_CMD', cmd: 'probe', width, height, nonce }, '*');
+    send();
   });
 }

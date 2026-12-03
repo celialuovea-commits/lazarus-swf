@@ -870,10 +870,10 @@ export function generateStandaloneHtml(
     <canvas id="lazarus-stage"></canvas>
   </div>
   <div class="touch-hud" id="touch-hud">
-    <button id="btn-prev" type="button">◀</button>
-    <button id="btn-toggle" type="button">❚❚</button>
-    <button id="btn-next" type="button">▶</button>
-    <button id="btn-reset" type="button">↺</button>
+    <button id="btn-prev" type="button" title="Previous frame" aria-label="Previous frame">|◀</button>
+    <button id="btn-toggle" type="button" title="Play / Pause" aria-label="Play or pause">❚❚</button>
+    <button id="btn-next" type="button" title="Next frame" aria-label="Next frame">▶|</button>
+    <button id="btn-reset" type="button" title="Restart" aria-label="Restart">↺</button>
     <span class="hud-frame" id="hud-frame">1/1</span>
   </div>
   <script>

@@ -78,7 +78,15 @@ export function SplitStage({
     setParity({ status: 'idle' });
   }, [doc, activeHtml]);
 
-  const runParityCheck = useCallback(async () => {
+  // Each run gets an id; a newer run (or a new document) makes older runs drop their results.
+  const parityRunId = useRef(0);
+  useEffect(() => {
+    parityRunId.current++;
+  }, [doc, activeHtml]);
+
+  const runParityCheck = useCallback(async (attempt = 0): Promise<void> => {
+    const runId = ++parityRunId.current;
+    const stale = () => runId !== parityRunId.current;
     const { width: sw, height: sh, backgroundColor: bg } = doc.header;
     const { width, height } = thumbSize(sw, sh);
     const bgLuma = Math.round(0.299 * bg.r + 0.587 * bg.g + 0.114 * bg.b);
@@ -95,12 +103,22 @@ export function SplitStage({
           ghost = await captureRuffleFrame(ghostPlayerRef.current, sw, sh, width, height, bgLuma, 2);
         }
       }
+      if (stale()) return;
       if (!ghost) throw new Error('Could not read pixels from the Ruffle stage.');
       setParity({ status: 'running', note: 'Rendering every resurrected frame…' });
       const frames = await probeNativeFrames(nativeIframeRef.current, width, height);
+      if (stale()) return;
       if (frames.length === 0) throw new Error('The resurrected stage has no frames to compare.');
       setParity({ status: 'done', result: bestParity(ghost, frames) });
     } catch (err) {
+      if (stale()) return;
+      // Stages can still be booting right after a specimen switch: retry once quietly.
+      if (attempt === 0) {
+        setParity({ status: 'running', note: 'Stages still loading, retrying…' });
+        await new Promise((r) => setTimeout(r, 1500));
+        if (!stale()) return runParityCheck(1);
+        return;
+      }
       setParity({ status: 'error', message: err instanceof Error ? err.message : String(err) });
     }
   }, [doc, ghostRenderer, nativeIframeRef]);
@@ -266,7 +284,7 @@ export function SplitStage({
             <button
               type="button"
               data-testid="parity-check"
-              onClick={() => void runParityCheck()}
+              onClick={() => void runParityCheck(0)}
               disabled={parity.status === 'running'}
               className="inline-flex items-center gap-1.5 rounded border border-[#322d46] bg-[#1c182a] px-2 py-1 font-mono text-[10px] text-zinc-300 hover:border-emerald-400/50 hover:text-emerald-200 cursor-pointer disabled:cursor-wait disabled:opacity-60"
               title="Measure how closely The Resurrected matches The Ghost, pixel by pixel"
@@ -296,10 +314,19 @@ export function SplitStage({
         >
           <ol className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-0.5">
             <li>
-              <span className="text-purple-300">① Left</span> = original Flash, emulated by Ruffle
+              {/* Panes sit side by side from lg, stacked below it */}
+              <span className="text-purple-300">
+                ① <span className="lg:hidden">Top</span>
+                <span className="hidden lg:inline">Left</span>
+              </span>{' '}
+              = original Flash, emulated by Ruffle
             </li>
             <li>
-              <span className="text-emerald-300">② Right</span> = rebuilt as plain HTML5, no Ruffle
+              <span className="text-emerald-300">
+                ② <span className="lg:hidden">Bottom</span>
+                <span className="hidden lg:inline">Right</span>
+              </span>{' '}
+              = rebuilt as plain HTML5, no Ruffle
             </li>
             <li>
               <span className="text-amber-300">③ Parity</span> = how alike they look (100% = identical)
