@@ -45,3 +45,28 @@ The studio wraps this resurrection engine inside a dark Halloween reimagining of
 1. THE Resurrection Engine SHALL work 100% deterministically with zero API keys required.
 2. THE Exporter SHALL generate a single-file standalone `.html`, a complete `.zip` project bundle (`index.html`, `runtime.js`, `ResurrectedFlash.tsx`, `resurrection-spec.md`, extracted `.svg`/`.wav` assets, `README.md`), and clipboard copy actions.
 3. WHEN a user optionally supplies an OpenAI-compatible, Gemini, or Anthropic API key in the AI Enhancer panel, THE AI Engine SHALL send the extracted `resurrection-spec.md` and generated code to produce an AI-refactored modern version with a transparent status indicator and fallback to the deterministic build on error.
+
+### Requirement 6: Friendly Diagnostics for Broken or Wrong Uploads
+**User Story:** As a user digging through an old hard drive, I often grab the wrong file (a `.fla` source, a projector `.exe`, a half-downloaded `.swf`). I want the studio to tell me what the file really is and what to do next instead of showing a cryptic parser error.
+
+#### Acceptance Criteria
+1. WHEN an uploaded file does not start with `FWS`/`CWS`/`ZWS`, THE Diagnostics module SHALL sniff its magic bytes and name the real format (PNG, JPEG, GIF, PDF, FLV, MP4, MP3, ZIP, RAR, 7-Zip, Windows projector `.exe`, HTML page, plain text) with a concrete next step, and SHALL keep the currently loaded stage intact.
+2. WHEN the file is a Flash source document (OLE2 `.fla` from Flash CS4 and older, or a ZIP-based `.fla` from CS5+), THE Diagnostics module SHALL explain that it must be published to `.swf` first.
+3. WHEN a `CWS` body cannot be inflated, THE Diagnostics module SHALL report a damaged/truncated download; WHEN an `FWS` file is shorter than its declared length, it SHALL load what is present and show a non-blocking warning.
+4. THE parse → compile pipeline SHALL NOT throw an uncaught exception for empty, oversized (> 64 MB), random or bit-flipped input.
+
+### Requirement 7: Measured Visual Parity (Ghost vs Resurrected)
+**User Story:** As a judge, I want a number — not just my eyes — that shows how faithfully the native HTML5 output reproduces the original Flash rendering.
+
+#### Acceptance Criteria
+1. WHEN the user clicks **Parity Check** in Split view, THE Stage SHALL capture the current Ruffle frame, ask the sandboxed native runtime to render every frame (without running frame scripts), and report the best-matching frame's SSIM and pixel-match share on stage-aspect grayscale thumbnails.
+2. THE result SHALL include the worst-matching frame's SSIM as a built-in control, proving the metric distinguishes frames.
+3. WHEN Ruffle's WebGL buffer cannot be read back, THE Stage SHALL remount the Ghost with Ruffle's Canvas renderer and retry automatically.
+
+### Requirement 8: ZIP Export That Opens From Disk
+**User Story:** As a teacher receiving a resurrected lesson by e-mail, I want to unzip it and double-click `index.html` — no server, no install.
+
+#### Acceptance Criteria
+1. THE exported `index.html` SHALL contain no external scripts, stylesheets, module imports, `fetch` calls or relative asset paths; every asset SHALL be an inline `data:` URL.
+2. THE exported `runtime.js` SHALL be a valid ES module exporting `mountResurrectedSwf`.
+3. Automated tests SHALL verify both properties for every built-in specimen.

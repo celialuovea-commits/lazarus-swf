@@ -9,3 +9,11 @@
 - [x] 7. Build Flash 8 Dark Halloween Studio UI (`TopBar`, `TimelinePanel`, `SplitStage` with Ruffle + Native HTML5 + Mobile/Touch modes, `RightSidebar`, `CodeInspector`, `AutopsyPanel`, `AiModal`)
 - [x] 8. Write comprehensive Vitest unit & round-trip tests covering binary parsing, AVM1 transpilation, specimen compilation, and ZIP export
 - [x] 9. Verify live browser playback (Ruffle + Native side-by-side) and finalize git repository
+
+## Phase 2 — Hardening & Proof (built with Kiro)
+
+- [x] 10. Friendly upload diagnostics (`src/engine/swfDiagnostics.ts`, Requirement 6): magic-byte sniffing for 13 wrong formats incl. `.fla` and projector `.exe`, damaged CWS, truncated FWS warning, empty/oversized files; two-level error/warning banner in `App.tsx`
+- [x] 11. Visual parity metric (`src/engine/parity.ts`, `src/components/parityCapture.ts`, Requirement 7): windowed SSIM + pixel match, native `probe` command in the generated runtime, Ruffle shadow-DOM capture with Canvas-renderer fallback, Parity badge in `SplitStage.tsx`
+- [x] 12. ZIP-from-disk guarantee (Requirement 8): tests assert the exported `index.html` is self-contained and `runtime.js` imports as an ES module; verified by opening the unzipped bundle over `file://` in Edge
+- [x] 13. Test suite 5 → 51 (`diagnostics.test.ts`, `parity.test.ts`, `export.test.ts`), including a bit-flip fuzz over a real specimen
+- [x] 14. GitHub Pages deployment (`.github/workflows/deploy-pages.yml`, `base` sub-path support)

@@ -37,7 +37,7 @@ Adobe Flash powered an entire golden era of interactive physics courseware, indi
 - **Frontend & Studio UI:** React 19, TypeScript (strict), Vite 6, Tailwind CSS v4.
 - **Deterministic SWF Compiler:** Pure TypeScript MSB/LSB bitstream reader, SWF quadratic Bézier edge-chaining SVG/Canvas compiler, AVM1 bytecode disassembler & JS transpiler, RIFF WAV / PNG binary asset extractors, and `fflate` zlib/ZIP engine.
 - **Side-by-Side Verification:** Self-hosted `@ruffle-rs/ruffle` WASM paired with sandboxed `<iframe sandbox="allow-scripts">` execution and bidirectional `postMessage` timeline synchronization.
-- **Kiro Workflow:** *(Customize this paragraph with your exact hands-on Kiro IDE / CLI steps — e.g. how you refined `.kiro/specs/lazarus-swf/`, enforced deterministic-first constraints via `.kiro/steering/`, and ran Vitest regression checks via `.kiro/hooks/`.)*
+- **Kiro Workflow:** See [KIRO.md](./KIRO.md). Requirements 6–8 (friendly diagnostics, measured parity, file:// ZIP) were specified in `.kiro/specs/` first, built by Kiro under the `.kiro/steering/` rules, and guarded by the `test-on-engine-change` hook (5 → 51 tests). They were then verified in headless Edge, where parity scored 98.7–99.9 % SSIM.
 
 ---
 
