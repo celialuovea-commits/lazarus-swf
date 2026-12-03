@@ -17,3 +17,4 @@
 - [x] 12. ZIP-from-disk guarantee (Requirement 8): tests assert the exported `index.html` is self-contained and `runtime.js` imports as an ES module; verified by opening the unzipped bundle over `file://` in Edge
 - [x] 13. Test suite 5 → 51 (`diagnostics.test.ts`, `parity.test.ts`, `export.test.ts`), including a bit-flip fuzz over a real specimen
 - [x] 14. GitHub Pages deployment (`.github/workflows/deploy-pages.yml`, `base` sub-path support)
+- [x] 15. UI polish from screenshot review at 390 / 1280 / 1920 px: specimen vault becomes a drawer below `lg`, icon-only top bar on phones, timeline collapsed by default on phones, two-pane split from `lg`, first-visit guide strip, parity auto-runs 3 s after each load, Open Graph tags
