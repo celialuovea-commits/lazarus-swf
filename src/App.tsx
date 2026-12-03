@@ -11,6 +11,13 @@ import { buildResurrectionZip, triggerBlobDownload } from './engine/exporter';
 import { compileSwfToBundle } from './engine/html5Compiler';
 import { BUILTIN_SPECIMENS } from './engine/specimens';
 import { parseSwfBinary } from './engine/swfParser';
+import {
+  explainParseError,
+  inspectParsedContent,
+  inspectSwfHeader,
+  preflightSwf,
+  type SwfDiagnostic,
+} from './engine/swfDiagnostics';
 import type {
   BuiltinSpecimenMeta,
   ResurrectionBundle,
@@ -31,7 +38,7 @@ export default function App() {
 
   const [activeSpecimenId, setActiveSpecimenId] = useState<string | null>(null);
   const [loadingSpecimenId, setLoadingSpecimenId] = useState<string | null>(null);
-  const [errorBanner, setErrorBanner] = useState<string | null>(null);
+  const [errorBanner, setErrorBanner] = useState<SwfDiagnostic | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
   const [workspaceView, setWorkspaceView] = useState<WorkspaceView>('stage');
@@ -69,10 +76,18 @@ export default function App() {
 
   const loadSwfBytes = useCallback(
     (bytes: Uint8Array, fileName: string, specimenId: string | null) => {
+      // Reject non-SWF uploads up front with a plain explanation; keep the current stage.
+      const blocking = preflightSwf(bytes, fileName);
+      if (blocking) {
+        setErrorBanner(blocking);
+        return;
+      }
       try {
         setErrorBanner(null);
         const parsed = parseSwfBinary(bytes, fileName);
         const compiled = compileSwfToBundle(parsed);
+        const warning = inspectSwfHeader(bytes, fileName) ?? inspectParsedContent(parsed, fileName);
+        if (warning) setErrorBanner(warning);
 
         setSwfBytes(bytes);
         setDoc(parsed);
@@ -91,11 +106,7 @@ export default function App() {
           `Resurrected ${fileName} (${parsed.tags.length} tags, Grade ${parsed.audit.grade})`,
         );
       } catch (err) {
-        setErrorBanner(
-          err instanceof Error
-            ? err.message
-            : 'Could not parse the selected file as a valid SWF binary.',
-        );
+        setErrorBanner(explainParseError(err, bytes, fileName));
       }
     },
     [showToast],
@@ -111,9 +122,13 @@ export default function App() {
         const buf = await res.arrayBuffer();
         loadSwfBytes(new Uint8Array(buf), `${spec.id}.swf`, spec.id);
       } catch (err) {
-        setErrorBanner(
-          err instanceof Error ? err.message : 'Unable to load built-in SWF specimen.',
-        );
+        setErrorBanner({
+          code: 'parse-failed',
+          severity: 'error',
+          title: 'Could not load the built-in specimen',
+          detail: err instanceof Error ? err.message : String(err),
+          hint: 'Check your connection and click the specimen again.',
+        });
       } finally {
         setLoadingSpecimenId(null);
       }
@@ -127,7 +142,13 @@ export default function App() {
         const buf = await file.arrayBuffer();
         loadSwfBytes(new Uint8Array(buf), file.name, null);
       } catch {
-        setErrorBanner('Failed to read uploaded .swf file.');
+        setErrorBanner({
+          code: 'parse-failed',
+          severity: 'error',
+          title: 'The browser could not read this file',
+          detail: `"${file.name}" could not be opened from disk.`,
+          hint: 'Move the file to a local folder and try again.',
+        });
       }
     },
     [loadSwfBytes],
@@ -223,12 +244,27 @@ export default function App() {
       />
 
       {errorBanner && (
-        <div className="flex shrink-0 items-center justify-between border-b border-rose-500/40 bg-rose-950/60 px-3 py-1.5 font-mono text-xs text-rose-200">
-          <span>{errorBanner}</span>
+        <div
+          role={errorBanner.severity === 'error' ? 'alert' : 'status'}
+          data-diagnostic={errorBanner.code}
+          className={`flex shrink-0 items-start justify-between gap-3 border-b px-3 py-2 font-mono text-xs ${
+            errorBanner.severity === 'error'
+              ? 'border-rose-500/40 bg-rose-950/60 text-rose-200'
+              : 'border-amber-500/40 bg-amber-950/50 text-amber-100'
+          }`}
+        >
+          <div className="min-w-0 space-y-0.5">
+            <div className="font-bold">
+              {errorBanner.severity === 'error' ? '☠ ' : '⚠ '}
+              {errorBanner.title}
+            </div>
+            <div className="text-[11px] opacity-85">{errorBanner.detail}</div>
+            <div className="text-[11px] opacity-85">→ {errorBanner.hint}</div>
+          </div>
           <button
             type="button"
             onClick={() => setErrorBanner(null)}
-            className="rounded px-2 py-0.5 text-rose-300 hover:bg-rose-900/50 cursor-pointer"
+            className="shrink-0 rounded px-2 py-0.5 hover:bg-black/30 cursor-pointer"
           >
             Dismiss
           </button>
