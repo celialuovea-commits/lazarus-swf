@@ -267,9 +267,9 @@ export function SplitStage({
               <span
                 data-testid="parity-score"
                 className={`rounded border px-1.5 py-0.5 font-mono text-[10px] font-bold ${GRADE_STYLE[parityGrade(parity.result.ssim)]}`}
-                title={`Structural similarity (SSIM, 100% = identical) between the current Ruffle frame and the best-matching of ${parity.result.framesCompared} native frames, on ${thumbSize(doc.header.width, doc.header.height).width}px grayscale thumbnails. Pixel match = share of pixels within 24/255 luma. Control: the worst-matching native frame scores ${(parity.result.worstSsim * 100).toFixed(1)}%.`}
+                title={`Best-frame SSIM (100% = identical). The two stages run on separate clocks, so while they play their positions differ; this score takes ONE captured Ruffle frame and finds the closest native frame. Interactive fidelity is shown separately by playing the exported ZIP to victory. Details: structural similarity between the captured Ruffle frame and the best-matching of ${parity.result.framesCompared} native frames, on ${thumbSize(doc.header.width, doc.header.height).width}px grayscale thumbnails. Pixel match = share of pixels within 24/255 luma. Control: the worst-matching native frame scores ${(parity.result.worstSsim * 100).toFixed(1)}%.`}
               >
-                Parity {(parity.result.ssim * 100).toFixed(1)}% · {(parity.result.pixelMatch * 100).toFixed(0)}% px · F
+                Best-frame SSIM {(parity.result.ssim * 100).toFixed(1)}% · {(parity.result.pixelMatch * 100).toFixed(0)}% px · F
                 {parity.result.frame + 1}/{parity.result.framesCompared} · worst {(parity.result.worstSsim * 100).toFixed(0)}%
               </span>
             )}
@@ -329,7 +329,8 @@ export function SplitStage({
               = rebuilt as plain HTML5, no Ruffle
             </li>
             <li>
-              <span className="text-amber-300">③ Parity</span> = how alike they look (100% = identical)
+              <span className="text-amber-300">③ Best-frame SSIM</span> = one Ruffle frame vs the closest rebuilt
+              frame (the two play on separate clocks, so live positions can differ)
             </li>
           </ol>
           <button

@@ -18,7 +18,13 @@ const entries = fs.readdirSync(srcDir, { withFileTypes: true });
 let copied = 0;
 for (const entry of entries) {
   if (!entry.isFile()) continue;
-  if (entry.name.endsWith('.js') || entry.name.endsWith('.wasm') || entry.name.endsWith('.map')) {
+  // Ship Ruffle's MIT + Apache-2.0 license texts next to the self-hosted JS/WASM.
+  if (
+    entry.name.endsWith('.js') ||
+    entry.name.endsWith('.wasm') ||
+    entry.name.endsWith('.map') ||
+    entry.name.startsWith('LICENSE')
+  ) {
     fs.copyFileSync(path.join(srcDir, entry.name), path.join(destDir, entry.name));
     copied++;
   }

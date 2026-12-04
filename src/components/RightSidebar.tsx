@@ -137,10 +137,10 @@ export function RightSidebar({
               />
               <UploadCloud className="mb-1 h-5 w-5 text-amber-400" />
               <div className="font-mono text-xs font-semibold text-zinc-200">
-                Drop any real .SWF here
+                Open a supported FWS / CWS .SWF
               </div>
               <div className="mt-0.5 text-[10px] text-zinc-400">
-                100% client-side binary autopsy (FWS / CWS)
+                AVM1 (AS1/2) is rebuilt · ZWS &amp; AS3 are detected and audited only
               </div>
             </div>
 
