@@ -25,18 +25,25 @@ Artifacts from this phase:
 
 ## Phase 2: Hardening and proof (Kiro Crew agent, Dec 3 2026)
 
-Phase 2 was done in a **Kiro Crew** session (the Kiro agent layer with memory, sub-agents and a browser). It followed the spec-first loop.
+Phase 2 was done in one **Kiro Crew** session (the Kiro agent layer with memory, sub-agents and a browser). The session transcript is the primary record; the commits below are its output.
 
 ### 1. Gap analysis against the hackathon rules
 The agent checked the repo against the Kiroween 2026 submission requirements. It found these gaps: no commits, no public repo, no live URL, and only 5 tests. It also found three product weaknesses: cryptic upload errors, "parity" that could only be judged by eye, and an unproven "double-click the ZIP" claim.
 
-### 2. Spec before code
-Each weakness became an EARS requirement in `requirements.md` **before** implementation:
+### 2. Acceptance criteria as tests, then as spec
+The gap list was agreed in the Kiro Crew chat first. Kiro then implemented each item and wrote its tests in the same pass. The acceptance criteria were recorded afterwards as EARS requirements in `requirements.md`. The commit order shows this: implementation commits `4056eb2`, `e90a846`, `38362dc`, then the spec commit `6170b61`.
 - **Requirement 6:** friendly diagnostics
 - **Requirement 7:** measured visual parity
 - **Requirement 8:** ZIP export that opens from disk
 
-Tasks 10–14 were added to `tasks.md` and ticked off as each one landed.
+Tasks 10–16 in `tasks.md` list every Phase 2 change.
+
+### Worked example: Requirement 8, end to end
+1. **Gap.** The README claimed "double-click `index.html`", but nothing checked it.
+2. **Criterion.** The exported `index.html` must have no external script, stylesheet, `fetch`, module import or relative asset path. `runtime.js` must import as an ES module.
+3. **Tests.** `src/engine/export.test.ts` checks both, for all 4 specimens (13 tests).
+4. **Browser proof.** Kiro downloaded the ZIP in headless Edge, unzipped it and opened `index.html` over `file://`. The canvas drew and animated, with 0 console errors.
+5. **Playthrough.** The demo video opens the same exported Pumpkin Clicker page with networking off. It plays title → wave 1 → wave 2 → victory, score 350.
 
 ### 3. Steering kept the agent on-architecture
 - `architecture.md` ("deterministic first, zero backend") ruled out a server-side image diff. Parity is computed in the browser: the sandboxed native runtime renders its own frames and returns them through `postMessage`.
@@ -53,15 +60,16 @@ The agent drove headless Microsoft Edge (Playwright) against the production buil
 
 | Check | Result |
 | :--- | :--- |
-| Parity, Haunted Pendulum | 98.7 % SSIM (worst-frame control 85 %) |
-| Parity, Pumpkin Clicker | 99.5 % (control 78 %) |
-| Parity, Spectral Orbs | 99.9 % (control 79 %) |
-| Parity, Y2K Soundboard | 99.3 % (control 80 %) |
+| Best-frame SSIM, Haunted Pendulum, 1600×900 | 99.3 % (worst-frame control 85 %) |
+| Best-frame SSIM, Pumpkin Clicker (title scene), 1600×900 | 99.5 % (control 78 %) |
+| Best-frame SSIM, Spectral Orbs, 1600×900 | 99.9 % (control 78 %) |
+| Best-frame SSIM, Y2K Soundboard, 1600×900 | 99.3 % (control 81 %) |
+| Best-frame SSIM, Haunted Pendulum, 390×844 | 95.8 % (control 81 %) |
 | PNG renamed to `.swf` | "This is a PNG image, not a Flash .swf" |
 | CWS cut to 4 KB | "This compressed SWF is damaged" |
 | Exported ZIP opened via `file://` | Canvas renders (59 colours), animation advances, 0 console errors |
 
-Exact numbers vary by a few tenths between runs, because the Ruffle frame is captured live.
+Each row is a single run in headless Microsoft Edge on Dec 3 2026. **Best-frame SSIM** takes one captured Ruffle frame and compares it with every native frame, keeping the best match. It measures visual match only. Numbers change between runs and machines, because the frame is captured live, and they drop on small viewports (fewer pixels per thumbnail). An independent reviewer measured 99.4 % (pendulum), 97.5 % (pumpkin) and 95.2 % (pendulum, 390 px). Interactive fidelity is shown separately by the offline playthrough above.
 
 ### 6. Problems Kiro found and fixed along the way
 - **GitHub Pages sub-path:** the app hard-coded `/ruffle/` and `/specimens/`, which broke under `/lazarus-swf/`. Fixed with Vite `base` + `%BASE_URL%` and `import.meta.env.BASE_URL`.

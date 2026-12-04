@@ -16,7 +16,7 @@ Built for **Kiroween 2026 — Resurrection**, **LAZARUS.SWF** is a browser-nativ
 
 * **True Binary SWF Autopsy (`FWS` / `CWS` / `ZWS` header detection)** — 100% client-side TypeScript bitstream parser supporting `DefineShape1–4` (quadratic Bézier edge chaining), `PlaceObject1–3` (`MATRIX` + `CXFORMWITHALPHA`), `DefineButton1–2`, `DefineSprite`, `DefineSound` (PCM → WAV / MP3), `DefineBitsLossless*` & JPEG, `DefineEditText`, `FrameLabel`, `DoAction`, and `DoABC` (AS3 discovery + Compatibility Audit).
 * **ActionScript 1/2 (AVM1) Disassembler & JS Transpiler** — Recovers readable ActionScript pseudocode and transpiles frame/button handlers (`play`, `stop`, `gotoAndPlay`, `gotoLabel`, variables, arithmetic, branches, `trace`) into clean modern JavaScript.
-* **Measured Visual Parity** — One click on **Parity Check** captures the live Ruffle frame, renders every native frame, and reports SSIM + pixel match for the best frame (plus the worst frame as a control). Built-in specimens score **98.7–99.9 %** SSIM in headless Edge.
+* **Best-frame SSIM (visual parity)** — **Parity Check** captures one live Ruffle frame, renders every native frame, and reports SSIM + pixel match for the closest one (plus the worst frame as a control). The two stages play on separate clocks, so live positions can differ; the score measures visual match only. Single runs in headless Edge, Dec 3 2026: pendulum 99.3 % and pumpkin title scene 99.5 % at 1600×900; pendulum 95.8 % at 390×844. Interactive fidelity is shown by playing the exported ZIP offline to victory.
 * **Friendly Upload Diagnostics** — Dropped a `.fla`, a projector `.exe`, a PNG or a half-downloaded `.swf`? The studio names the real format and tells you the next step instead of throwing a parser error.
 * **Split-Screen Resurrection Stage** — Compare **The Ghost** (original `.swf` binary running in self-hosted **Ruffle WASM**) side-by-side against **The Resurrected** (zero-Ruffle native HTML5 Canvas2D running in a sandboxed iframe), plus **Mobile Touch Viewport** and **X-Ray Wireframe / Hitbox** overlays.
 * **Authentic Macromedia Flash 8 Dark Halloween Shell** — Interactive frame ruler, depth layers, keyframe dots (`●`), motion tween spans, `a` script markers, synced red playhead scrubbing, and an Asset Library with live SVG vector previews and playable WAV audio clips.
@@ -25,9 +25,23 @@ Built for **Kiroween 2026 — Resurrection**, **LAZARUS.SWF** is a browser-nativ
 
 ---
 
+## ⚖️ What Is Supported
+
+| Input | Parsed | Rebuilt as HTML5 |
+| :--- | :--- | :--- |
+| `FWS` (uncompressed) / `CWS` (zlib) | ✅ full tag walk | ✅ |
+| AVM1 / ActionScript 1–2 | ✅ disassembled | ✅ common timeline, variable, arithmetic, branch, `trace` and button actions; unknown opcodes are kept as comments |
+| `ZWS` (LZMA, Flash 11+) | header only | ❌ detected and audited; play it in the Ruffle pane |
+| AVM2 / ActionScript 3 (`DoABC`) | symbols listed | ❌ detected and audited; no AS3 transpilation |
+| Video, filters, `DefineMorphShape` | skipped safely (unsupported tags are named in Tag Autopsy) | ❌ |
+
+The Ruffle runtime is self-hosted from `@ruffle-rs/ruffle` (MIT / Apache-2.0); its `LICENSE_MIT` and `LICENSE_APACHE` are copied into `ruffle/` with the JS and WASM.
+
+---
+
 ## 🧪 Built-In Copyright-Free `.swf` Specimens
 
-Open the app and resurrect 4 genuine, spec-compliant binary `.swf` files in one click — or drag & drop any `.swf` from your machine:
+Open the app and resurrect 4 genuine, spec-compliant binary `.swf` files in one click — or open a supported FWS / CWS `.swf` from your machine:
 
 | Specimen | Category | Compression | Highlights |
 | :--- | :--- | :---: | :--- |

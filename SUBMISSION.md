@@ -28,7 +28,7 @@ Adobe Flash powered an entire golden era of interactive physics courseware, indi
 
 ### What it does
 **LAZARUS.SWF** is a 100% browser-native Flash Resurrection Studio:
-1. **Binary SWF Autopsy:** Drop any `.swf` (`FWS` or `CWS` compressed) — or click one of our 4 built-in, copyright-free binary `.swf` specimens — to dissect its exact tags, vector shapes (`DefineShape1–4`), `PlaceObject1–3` transforms, interactive `DefineButton1–2` states, `DefineSound` audio, and ActionScript 1/2 (`DoAction`) bytecode.
+1. **Binary SWF Autopsy:** Open a supported `.swf` (`FWS` or `CWS`; ZWS and AS3 are detected and audited only) — or click one of our 4 built-in, copyright-free binary `.swf` specimens — to dissect its exact tags, vector shapes (`DefineShape1–4`), `PlaceObject1–3` transforms, interactive `DefineButton1–2` states, `DefineSound` audio, and ActionScript 1/2 (`DoAction`) bytecode.
 2. **Flash 8 Dark Halloween IDE Shell:** Inspect extracted layers, keyframes (`●`), motion tween spans, scene labels, and `a` ActionScript markers on an interactive timeline, plus browse extracted SVGs and playable WAV audio in the Library panel.
 3. **Side-by-Side Resurrection Stage:** Watch **The Ghost** (the original `.swf` running in self-hosted Ruffle WASM) side-by-side against **The Resurrected** (zero-Ruffle native HTML5 Canvas2D + Web Audio running in a sandboxed iframe). Click interactive buttons in both panes, toggle **X-Ray hitboxes**, or switch to **Mobile Touch Viewport**.
 4. **Live Edit, Spec Generation & Export:** Automatically generates a structured `resurrection-spec.md`, lets you edit and hot-reload the generated HTML5 code live, supports optional BYOK AI semantic upgrades, and exports a standalone `.html` or complete `.zip` project (`index.html`, `runtime.js`, `ResurrectedFlash.tsx`, `resurrection-spec.md`, `.svg` & `.wav` assets).
@@ -37,7 +37,7 @@ Adobe Flash powered an entire golden era of interactive physics courseware, indi
 - **Frontend & Studio UI:** React 19, TypeScript (strict), Vite 6, Tailwind CSS v4.
 - **Deterministic SWF Compiler:** Pure TypeScript MSB/LSB bitstream reader, SWF quadratic Bézier edge-chaining SVG/Canvas compiler, AVM1 bytecode disassembler & JS transpiler, RIFF WAV / PNG binary asset extractors, and `fflate` zlib/ZIP engine.
 - **Side-by-Side Verification:** Self-hosted `@ruffle-rs/ruffle` WASM paired with sandboxed `<iframe sandbox="allow-scripts">` execution and bidirectional `postMessage` timeline synchronization.
-- **Kiro Workflow:** See [KIRO.md](./KIRO.md). Requirements 6–8 (friendly diagnostics, measured parity, file:// ZIP) were specified in `.kiro/specs/` first, built by Kiro under the `.kiro/steering/` rules, and guarded by the `test-on-engine-change` hook (5 → 51 tests). They were then verified in headless Edge, where parity scored 98.7–99.9 % SSIM.
+- **Kiro Workflow:** See [KIRO.md](./KIRO.md). Kiro Crew built friendly diagnostics, best-frame SSIM and the file:// ZIP under the `.kiro/steering/` rules. The `test-on-engine-change` hook guarded each change (5 → 51 tests). Kiro then recorded the criteria as Requirements 6–8 and verified them in headless Edge.
 
 ---
 
